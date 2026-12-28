@@ -1,0 +1,25 @@
+---
+import { site } from '../site.config';
+import { href } from '../lib/url';
+import { keepHyphens } from '../lib/text';
+
+interface Props {
+  title?: string;
+  text?: string;
+  primary?: { label: string; href: string };
+  secondary?: { label: string; href: string } | false;
+}
+const { title, text, primary, secondary } = { ...site.close, ...Astro.props };
+---
+<section class="close">
+  <div class="wrap">
+    <h2>{title}</h2>
+    <div>
+      <p set:html={keepHyphens(text)} />
+      <div class="ctas">
+        <a class="btn" href={href(primary.href)}>{primary.label}</a>
+        {secondary && <a class="btn line" href={href(secondary.href)}>{secondary.label}</a>}
+      </div>
+    </div>
+  </div>
+</section>

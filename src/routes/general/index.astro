@@ -1,0 +1,151 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Close from '../../components/Close.astro';
+import HomeHero from '../../components/HomeHero.astro';
+import OpenNow from '../../components/OpenNow.astro';
+import Spec from '../../components/Spec.astro';
+import { generalSite as site } from '../../site.config';
+import { href, formatDate, mapLink, telLink } from '../../lib/url';
+import { img } from '../../lib/images';
+import { plantSpec } from '../../lib/specs';
+
+const sections = (await getCollection('plants')).sort((a, b) => a.data.order - b.data.order);
+const all = sections.flatMap((s) => s.data.lots.map((lot) => ({ lot, section: s.id })));
+const featured = all.find((x) => x.lot.featured) ?? all[0];
+const hero = { ...plantSpec(featured.lot, featured.section), id: undefined, link: { label: 'See Every Lot', href: '/plants/', icon: 'potted-plant' } };
+// The example card in the "Read the Card" band: the second lot of the starts.
+const example = sections.find((s) => s.id === 'starts');
+const exampleSpec = example ? { ...plantSpec(example.data.lots[1], example.id), id: undefined } : undefined;
+const posts = (await getCollection('journal', ({ data }) => !data.draft)).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()).slice(0, 3);
+const thirdSizes = '(max-width: 860px) calc(100vw - 40px), (max-width: 1480px) calc(33vw - 35px), 464px';
+const kinds = [
+  { image: 'houseplants', pos: '60% 55%', alt: 'Houseplants in terra cotta and white pots on a galvanized bench under a glass roof, with a big Swiss cheese plant, a bird of paradise in flower, and a snake plant', title: 'Houseplants', tags: ['42 Lots', 'From $12'], text: 'Swiss cheese plants, figs, ferns, and pothos, grown under shade cloth so they’re ready for indoor light.', link: { label: 'See the Houseplants', href: '/plants/#houseplants' } },
+  { image: 'starts', pos: '50% 60%', alt: 'Trays of kale, lettuce, basil, and tomato starts on a long greenhouse bench in soft daylight', title: 'Vegetable and Herb Starts', tags: ['64 Lots', 'From $5'], text: 'Tomatoes, peppers, greens, and herbs, sown in House 4 and hardened off in the cold frames.', link: { label: 'See the Starts', href: '/plants/#starts' } },
+  { image: 'trees', pos: '50% 50%', alt: 'Rows of young maples, serviceberries, and flowering shrubs in black nursery pots along a gravel path, with glass greenhouses and tall firs behind', title: 'Trees and Shrubs', tags: ['36 Lots', 'From $16'], text: 'Maples, serviceberries, blueberries, and hydrangeas from the field rows, in pots big enough to plant straight out.', link: { label: 'See the Trees', href: '/plants/#trees-and-shrubs' } },
+];
+const fields = [
+  { label: 'Lot', text: 'The batch the plant was sown or potted in, so we can trace it back to its bench.' },
+  { label: 'Light', text: 'The light it grew in, and the light it wants at home.' },
+  { label: 'Water', text: 'A rhythm to start with, for a warm house in the growing season.' },
+  { label: 'Size', text: 'The plant as it sits on the bench today, measured from the rim of the pot.' },
+  { label: 'Grown In', text: 'The house or field row where it spent its last few months.' },
+];
+---
+<Base title="Seedlot, a Greenhouse and Plant Nursery in Alder Grove" description={site.description}>
+  <HomeHero
+    title="Plants Grown Under Our Own Glass"
+    lede="Houseplants, vegetable starts, and trees and shrubs from six glasshouses on Mill Road. Every lot has a card with its light, water, size, and where it grew."
+    primary={site.cta}
+    secondary={{ label: 'Plan a Visit', href: '/visit/' }}
+    image={img('hero')}
+    alt="A grower in a sage green apron watering benches of young plants with a hose inside a bright glass greenhouse full of houseplants and starts"
+    spec={hero}
+    pos="40% 50%"
+    posMobile="35% 50%"
+  />
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec-hd">
+        <h2>Three Kinds of Lots</h2>
+        <p>Everything on our benches was sown, rooted, or potted here. We grow it in lots, and every lot gets a card before it goes out for sale.</p>
+      </div>
+      <div class="kinds">
+        {kinds.map((k) => (
+          <div class="kind">
+            <div class="ph"><Image src={img(k.image)} alt={k.alt} widths={[400, 640, 900]} sizes={thirdSizes} quality={80} style={`--pos:${k.pos}`} /></div>
+            <h3>{k.title}</h3>
+            <ul class="tags">{k.tags.map((t) => <li>{t}</li>)}</ul>
+            <p class="sum">{k.text}</p>
+            <a class="more" href={href(k.link.href)}>{k.link.label}</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="dark band-sec">
+    <div class="wrap fields">
+      <div>
+        <h2>Read the Card, Pick the Plant</h2>
+        <p>Every lot on the benches and on this site has the same card. Five lines tell you whether a plant suits the spot you have in mind before you carry it to the car.</p>
+        <ul class="field-list">
+          {fields.map((f) => <li><b>{f.label}</b><span>{f.text}</span></li>)}
+        </ul>
+        <div class="ctas" style="margin-top:36px"><a class="more" href={href('/journal/reading-a-spec-card/')}>How to Read a Spec Card</a></div>
+      </div>
+      {exampleSpec && <Spec {...exampleSpec} />}
+    </div>
+  </section>
+
+  <section class="sec after-band">
+    <div class="wrap row">
+      <div class="ph"><Image src={img('potting')} alt="A young Swiss cheese plant in a terra cotta pot on a wooden potting bench, with stacked empty pots, a trowel, and a tray of fresh potting mix" widths={[480, 720, 960, 1300]} sizes="(max-width: 860px) calc(100vw - 40px), (max-width: 1480px) calc(55vw - 50px), 780px" quality={80} style="--pos:40% 55%" /></div>
+      <div>
+        <h2>Potted Up and Brought Home</h2>
+        <p class="sum">Pick a plant and a pot, and we&rsquo;ll pot it up in fresh mix while you shop. Trees, big houseplants, and anything that won&rsquo;t fit in the car, we deliver.</p>
+        <ol class="steps">
+          <li><span class="n">01</span><div><b>Pick a Plant and a Pot</b><span>Any lot on the benches, and any pot from the wall by the potting bench.</span></div></li>
+          <li><span class="n">02</span><div><b>We Pot It Up</b><span>Fresh mix, the right depth, and a good first watering. About fifteen minutes.</span></div></li>
+          <li><span class="n">03</span><div><b>Take It or We Bring It</b><span>Carry it out, or we deliver within 10 miles, most days within 48 hours.</span></div></li>
+        </ol>
+        <div class="ctas"><a class="btn" href={href('/potting/')}>Potting and Delivery</a><a class="btn line" href={telLink(site.phone)}>{site.phone}</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="stats">
+        <div class="stat"><b>6</b><span>Glasshouses on Mill Road, heated from October to April</span></div>
+        <div class="stat"><b>142</b><span>Lots on the benches this week, each with its own card</span></div>
+        <div class="stat"><b>10 mi</b><span>How far we deliver from the greenhouses, trees included</span></div>
+      </div>
+    </div>
+  </section>
+
+  {posts.length > 0 && (
+    <section class="sec">
+      <div class="wrap">
+        <div class="sec-hd">
+          <h2>From the Journal</h2>
+          <div>
+            <p>Notes from the benches on reading a card, repotting, planting trees, and getting starts ready for the garden.</p>
+            <p class="ctas"><a class="more" href={href('/journal/')}>All Journal Posts</a></p>
+          </div>
+        </div>
+        <div class="cards">
+          {posts.map((p) => (
+            <a class="card" href={href(`/journal/${p.id}/`)}>
+              <div class="ph"><Image src={p.data.cover} alt={p.data.coverAlt} widths={[400, 640, 900]} sizes={thirdSizes} quality={80} /></div>
+              <h3>{p.data.title}</h3>
+              <p class="sum">{p.data.description}</p>
+              <p class="meta"><time datetime={p.data.pubDate.toISOString()}>{formatDate(p.data.pubDate)}</time></p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="sec">
+    <div class="wrap find">
+      <div>
+        <h2>Find Us on Mill Road</h2>
+        <p class="street-big">{site.address.street}<br>{site.address.city}, {site.address.region} {site.address.postalCode}</p>
+        <p class="corner">{site.corner}, with a gravel lot by the front glasshouse and carts at the door.</p>
+        <div class="ctas"><a class="btn" href={mapLink(site.geo.lat, site.geo.lng)} rel="noopener">Get Directions</a><a class="btn line" href={telLink(site.phone)}>{site.phone}</a></div>
+      </div>
+      <div class="store">
+        <h3>Hours</h3>
+        <OpenNow />
+        <dl class="hours">{site.hours.map((h) => <div><dt>{h.days}</dt><dd>{h.hours}</dd></div>)}</dl>
+        <div class="ctas"><a class="more" href={href('/visit/')}>Parking and Carts</a></div>
+      </div>
+    </div>
+  </section>
+
+  <Close />
+</Base>

@@ -1,0 +1,35 @@
+---
+import '@fontsource/space-grotesk/latin-400.css';
+import '@fontsource/space-grotesk/latin-500.css';
+import '@fontsource/space-grotesk/latin-600.css';
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '@fontsource/jetbrains-mono/latin-500.css';
+import '../styles/global.css';
+import Head, { type Props as HeadProps } from '../components/Head.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import AgeGate from '../components/AgeGate.astro';
+import { site } from '../site.config';
+
+type Props = HeadProps;
+const head = Astro.props;
+const gate = site.switches.ageGate;
+const gateCheck = "try{var t=+localStorage.getItem('age-ok');if(t>Date.now()||sessionStorage.getItem('age-ok'))document.documentElement.classList.add('age-ok')}catch(e){}";
+---
+<!doctype html>
+<html lang={site.locale}>
+<head>
+<Head {...head} />
+{gate && <script is:inline set:html={gateCheck} />}
+{gate && <noscript><style>.gate{display:none}</style></noscript>}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<Header />
+<main id="main">
+<slot />
+</main>
+<Footer />
+{gate && <AgeGate />}
+</body>
+</html>

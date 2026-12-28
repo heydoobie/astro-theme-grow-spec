@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Close from './Close.astro';
+import { href, formatDate } from '../lib/url';
+
+interface Props {
+  title: string;
+  intro: string;
+  base: string;
+  posts: CollectionEntry<'journal'>[] | CollectionEntry<'learn'>[];
+}
+const { title, intro, base, posts } = Astro.props;
+const [lead, ...rest] = posts;
+---
+<section class="wrap page-hd">
+  <h1>{title}</h1>
+  <p class="lede">{intro}</p>
+</section>
+{lead && (
+  <section class="sec" style="padding-top:0">
+    <div class="wrap">
+      <a class="lead-post" href={href(`${base}${lead.id}/`)}>
+        <div class="ph"><Image src={lead.data.cover} alt={lead.data.coverAlt} widths={[640, 960, 1300, 1700]} sizes="(max-width: 860px) calc(100vw - 40px), (max-width: 1480px) calc(58vw - 70px), 790px" quality={80} loading="eager" fetchpriority="high" /></div>
+        <div>
+          <h2>{lead.data.title}</h2>
+          <p class="sum">{lead.data.description}</p>
+          <p class="meta"><time datetime={lead.data.pubDate.toISOString()}>{formatDate(lead.data.pubDate)}</time></p>
+          <p class="read"><span class="more">Read the Post</span></p>
+        </div>
+      </a>
+      {rest.length > 0 && (
+        <div class="cards rest">
+          {rest.map((p) => (
+            <a class="card" href={href(`${base}${p.id}/`)}>
+              <div class="ph"><Image src={p.data.cover} alt={p.data.coverAlt} widths={[400, 640, 900]} sizes="(max-width: 860px) calc(100vw - 40px), (max-width: 1480px) calc(33vw - 35px), 464px" quality={80} /></div>
+              <h3>{p.data.title}</h3>
+              <p class="sum">{p.data.description}</p>
+              <p class="meta"><time datetime={p.data.pubDate.toISOString()}>{formatDate(p.data.pubDate)}</time></p>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+)}
+<Close />
+
+<style>
+  .lead-post { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 64px; align-items: center; }
+  .lead-post .ph { aspect-ratio: 3 / 2; }
+  .lead-post h2 { font-size: clamp(36px, 3.4vw, 50px); }
+  .lead-post .sum { margin-top: 16px; max-width: 25em; color: var(--soft); }
+  .lead-post .meta { margin-top: 14px; }
+  .lead-post .read { margin-top: 26px; }
+  .lead-post:hover .more { color: var(--ink); text-decoration-color: var(--green); }
+  .lead-post:hover h2 { text-decoration: underline 3px var(--sage); text-underline-offset: 7px; }
+  .rest { margin-top: 112px; }
+  @media (max-width: 860px) {
+    .lead-post { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .rest { margin-top: 72px; }
+  }
+</style>

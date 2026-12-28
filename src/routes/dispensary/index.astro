@@ -1,0 +1,153 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Close from '../../components/Close.astro';
+import HomeHero from '../../components/HomeHero.astro';
+import Faq from '../../components/Faq.astro';
+import OpenNow from '../../components/OpenNow.astro';
+import Spec from '../../components/Spec.astro';
+import { dispensarySite as site } from '../../site.config';
+import { href, formatDate, mapLink } from '../../lib/url';
+import { img } from '../../lib/images';
+import { categories, categoryHref } from '../../lib/menu';
+import { lotSpec } from '../../lib/specs';
+
+const lots = (await getCollection('lots')).sort((a, b) => a.data.order - b.data.order);
+const featured = lots.find((l) => l.data.featured) ?? lots[0];
+// The hero card shows the featured lot as the sample does: terpenes, harvest, house, and weight, then the lab report.
+const heroSpec = featured ? { ...lotSpec(featured.data), id: undefined, rows: lotSpec(featured.data).rows!.filter((r) => r.label !== 'Price') } : undefined;
+const shelf = lots.filter((l) => l !== featured).slice(0, 3);
+const deals = (await getCollection('deals')).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
+const stores = (await getCollection('locations')).sort((a, b) => a.data.order - b.data.order);
+const posts = (await getCollection('learn', ({ data }) => !data.draft)).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()).slice(0, 3);
+const thirdSizes = '(max-width: 860px) calc(100vw - 40px), (max-width: 1480px) calc(33vw - 35px), 464px';
+const faq = [
+  { q: 'What do I need to bring?', a: 'A valid, unexpired government ID that shows you’re 21 or older. We check it at the counter every time, at both shops.' },
+  { q: 'Where is everything grown?', a: 'In our four glass greenhouses on Mill Road. Every lot is grown, dried, and cured on the farm, then tested by a state-licensed lab before it goes on the shelf.' },
+  { q: 'Where do I find a lot’s lab report?', a: 'On its card. Every lot on this site links to its full certificate of analysis, and we can print a copy for you at the counter.' },
+  { q: 'Can I order ahead?', a: 'Yes. Order on the menu, pick a shop and a pickup time, and pay when you collect. Most orders are ready in about fifteen minutes.' },
+  { q: 'How can I pay?', a: 'Cash and debit. Both shops have an ATM by the door.' },
+];
+---
+<Base title="Seedlot, a Grow House Dispensary in Alder Grove" description={site.description}>
+  {heroSpec && (
+    <HomeHero
+      title="Flower From Our Own Greenhouse"
+      lede="We grow every lot under glass on Mill Road, test it at a state-licensed lab, and put the results on the card. Order ahead and pick up in minutes."
+      primary={site.cta}
+      secondary={{ label: 'Find a Store', href: '/locations/' }}
+      image={img('grow-house')}
+      alt="A cultivation technician in a white lab coat checking flowering cannabis plants in rows under a glass greenhouse roof"
+      spec={heroSpec}
+      pos="62% 40%"
+      posMobile="70% 45%"
+    />
+  )}
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec-hd">
+        <h2>On the Shelf This Week</h2>
+        <div>
+          <p>Fresh lots from the greenhouses, each with its potency, its top three terpenes, and a link to its full lab report.</p>
+          <p class="ctas"><a class="more" href={href('/shop/#lab-reports')}>Every Lot and Its Report</a></p>
+        </div>
+      </div>
+      <div class="lots">
+        {shelf.map((l) => <Spec {...lotSpec(l.data)} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec-hd">
+        <h2>Shop by Category</h2>
+        <div>
+          <p>Browse what&rsquo;s on the shelves today at either shop, then order ahead for pickup.</p>
+          <p class="ctas"><a class="more" href={href('/shop/')}>See the Full Menu</a></p>
+        </div>
+      </div>
+      <div class="cats">
+        {categories.map((c) => (
+          <a class="cat" href={href(categoryHref(c.slug))}>
+            <div class="ph"><Image src={img(`cat-${c.slug}`)} alt={c.alt} widths={[360, 540, 800]} sizes={thirdSizes} quality={80} /></div>
+            <div class="cat-tx"><h3>{c.name}</h3><p>{c.line}</p></div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="dark band-sec">
+    <div class="wrap">
+      <div class="sec-hd">
+        <h2>This Week&rsquo;s Deals</h2>
+        <div>
+          <p>A deal for every day of the week, at both shops. Deals can&rsquo;t be combined.</p>
+          <p class="ctas"><a class="more" href={href('/deals/')}>See All Deals</a></p>
+        </div>
+      </div>
+      <div class="lots">
+        {deals.map((d) => <Spec lot={d.data.day} status="Deal" statusIcon="tag" title={d.data.title} text={d.data.details} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec after-band">
+    <div class="wrap">
+      <div class="sec-hd">
+        <h2>Two Shops in Alder Grove</h2>
+        <div>
+          <p>One on Main Street and one at the greenhouses. Both carry the full menu and take order-ahead pickup.</p>
+          <p class="ctas"><a class="more" href={href('/locations/')}>Hours and Directions</a></p>
+        </div>
+      </div>
+      <div class="stores">
+        {stores.map((s) => (
+          <article class="store">
+            <h3>{s.data.name}</h3>
+            <OpenNow hours={s.data.hours} />
+            <address>{s.data.street}<br>{s.data.city}, {s.data.region} {s.data.postalCode}</address>
+            <dl class="hours">{s.data.hours.map((h) => <div><dt>{h.days}</dt><dd>{h.label}</dd></div>)}</dl>
+            <div class="ctas"><a class="btn" href={mapLink(s.data.lat, s.data.lng)} rel="noopener">Get Directions</a><a class="btn line" href={href(`/locations/#${s.id}`)}>About This Shop</a></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {posts.length > 0 && (
+    <section class="sec">
+      <div class="wrap">
+        <div class="sec-hd">
+          <h2>New Here? Start With These</h2>
+          <div>
+            <p>Plain answers about reading a lab report, your first visit, terpenes, and how we grow.</p>
+            <p class="ctas"><a class="more" href={href('/learn/')}>All Guides</a></p>
+          </div>
+        </div>
+        <div class="cards">
+          {posts.map((p) => (
+            <a class="card" href={href(`/learn/${p.id}/`)}>
+              <div class="ph"><Image src={p.data.cover} alt={p.data.coverAlt} widths={[400, 640, 900]} sizes={thirdSizes} quality={80} /></div>
+              <h3>{p.data.title}</h3>
+              <p class="sum">{p.data.description}</p>
+              <p class="meta"><time datetime={p.data.pubDate.toISOString()}>{formatDate(p.data.pubDate)}</time></p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="sec">
+    <div class="wrap">
+      <h2 class="faq-title">Good to Know</h2>
+      <Faq items={faq} />
+    </div>
+  </section>
+
+  <Close />
+</Base>

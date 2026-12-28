@@ -1,0 +1,40 @@
+[
+  {
+    "id": "main-street",
+    "order": 0,
+    "name": "Main Street",
+    "street": "418 Main Street",
+    "city": "Alder Grove",
+    "region": "OR",
+    "postalCode": "97350",
+    "phone": "(503) 555-0186",
+    "lat": 44.9405,
+    "lng": -123.1021,
+    "image": "main-street",
+    "imageAlt": "A brick storefront with a deep green painted front, tall clean windows onto a pale shop with a wood counter, and two potted ferns on the sidewalk",
+    "note": "Our shop in town, in an old brick storefront at Main and Third, with the pickup counter just inside the door and street parking out front.",
+    "hours": [
+      { "days": "Monday to Saturday", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "09:00", "closes": "21:00", "label": "9 AM to 9 PM" },
+      { "days": "Sunday", "dayOfWeek": ["Sunday"], "opens": "10:00", "closes": "18:00", "label": "10 AM to 6 PM" }
+    ]
+  },
+  {
+    "id": "at-the-greenhouses",
+    "order": 1,
+    "name": "At the Greenhouses",
+    "street": "2200 Mill Road",
+    "city": "Alder Grove",
+    "region": "OR",
+    "postalCode": "97350",
+    "phone": "(503) 555-0149",
+    "lat": 44.9312,
+    "lng": -123.1094,
+    "image": "greenhouse-shop",
+    "imageAlt": "A small pale wood shop with a deep green door and a wall of windows, set between two glass greenhouses on a gravel lot with tall firs behind",
+    "note": "A small shop on the farm, a short walk from the greenhouses where everything we sell is grown, with its own gravel lot.",
+    "hours": [
+      { "days": "Monday to Saturday", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "10:00", "closes": "19:00", "label": "10 AM to 7 PM" },
+      { "days": "Sunday", "dayOfWeek": ["Sunday"], "opens": "11:00", "closes": "17:00", "label": "11 AM to 5 PM" }
+    ]
+  }
+]

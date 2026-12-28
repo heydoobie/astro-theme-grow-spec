@@ -1,0 +1,11 @@
+---
+import { getCollection } from 'astro:content';
+import Post from '../../../components/Post.astro';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('learn', ({ data }) => !data.draft)).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, more: posts.filter((p) => p.id !== post.id).slice(0, 3) } }));
+}
+const { post, more } = Astro.props;
+---
+<Post post={post} more={more} base="/learn/" />

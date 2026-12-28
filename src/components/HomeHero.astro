@@ -1,0 +1,38 @@
+---
+// The home page hero, as in the Grow Spec sample: the photo with a spec card beside it, the headline under the
+// photo, and today's hours under the card.
+import type { ImageMetadata } from 'astro';
+import { site } from '../site.config';
+import { href } from '../lib/url';
+import HeroImage from './HeroImage.astro';
+import OpenNow from './OpenNow.astro';
+import Spec, { type Props as SpecProps } from './Spec.astro';
+
+interface Props {
+  title: string;
+  lede: string;
+  primary: { label: string; href: string };
+  secondary: { label: string; href: string };
+  image: ImageMetadata;
+  alt: string;
+  spec: SpecProps;
+  // object-position for the photo at desktop and phone widths.
+  pos?: string;
+  posMobile?: string;
+}
+const { title, lede, primary, secondary, image, alt, spec, pos = '62% 40%', posMobile = '70% 45%' } = Astro.props;
+---
+<section class="hero">
+  <div class="hero-photo">
+    <HeroImage src={image} alt={alt} sizes="(max-width: 860px) calc(100vw - 28px), (max-width: 1180px) calc(100vw - 396px), calc(100vw - 448px)" style={`--pos:${pos};--pos-m:${posMobile}`} />
+  </div>
+  <Spec {...spec} tone="dark" level="h2" class="hero-spec" />
+  <div class="hero-copy">
+    <h1>{title}</h1>
+    <div class="hero-side">
+      <p>{lede}</p>
+      <div class="ctas"><a class="btn" href={href(primary.href)}>{primary.label}</a><a class="btn line" href={href(secondary.href)}>{secondary.label}</a></div>
+    </div>
+  </div>
+  <p class="hero-visit"><b><OpenNow /></b><span>{site.address.street}</span></p>
+</section>

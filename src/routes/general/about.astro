@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Close from '../../components/Close.astro';
+import Icon from '../../components/Icon.astro';
+import { generalSite as site } from '../../site.config';
+import { href } from '../../lib/url';
+import { img } from '../../lib/images';
+
+const notes = [
+  { icon: 'plant', title: 'Grown Here', text: 'Everything on our benches was sown, rooted, or potted on Mill Road. We don’t truck in finished plants to resell.' },
+  { icon: 'file-text', title: 'A Card for Every Lot', text: 'Light, water, size, and where it grew, the same on the bench, on the tag, and on this site.' },
+  { icon: 'recycle', title: 'Pots Come Back', text: 'Bring back clean nursery pots and trays and we’ll wash and reuse them. We take any brand.' },
+  { icon: 'users-three', title: 'Growers on the Floor', text: 'The people who water the benches are the people who answer your questions. Ask for whoever grew it.' },
+];
+---
+<Base title={`About | ${site.titleSuffix}`} description="Seedlot is a family greenhouse and plant nursery with six glasshouses on Mill Road in Alder Grove. Meet the growers and see how the lots work." image={img('glasshouses')}>
+  <section class="wrap page-hd">
+    <h1>Six Glasshouses on Mill Road</h1>
+    <p class="lede">Seedlot started as one hobby greenhouse behind a farmhouse. Today it&rsquo;s six glasshouses, a lath house, and field rows, and we still grow everything we sell.</p>
+  </section>
+
+  <div class="wrap"><div class="band wide"><Image src={img('glasshouses')} alt="A row of white-framed glass greenhouses joined side by side at golden hour, with gravel paths, beds of lavender and grasses in front, and tall firs and a wooded hill behind" widths={[768, 1280, 1920, 2048]} sizes="(max-width: 860px) calc(100vw - 40px), (max-width: 1480px) calc(100vw - 56px), 1424px" quality={80} loading="eager" fetchpriority="high" style="--pos:50% 62%" /></div></div>
+
+  <section class="sec">
+    <div class="wrap split">
+      <h2>A Nursery That Keeps Its Notes</h2>
+      <div class="copy">
+        <p>Ruth and Tom Halvorsen bought the land on Mill Road in 1994 and put up a single glasshouse to grow starts for the farmers market. The starts sold out every Saturday, so they built a second house, then a third.</p>
+        <p>Ruth kept a notebook for every bench, with the date each tray was sown, the light it got, and how often it was watered. <strong>Those notes became the spec cards you see on every lot today.</strong></p>
+        <p>Their daughter Ellen runs the greenhouses now, with a crew of eight growers. The notebooks are spreadsheets, the glasshouses heat themselves, and the cards still say exactly what each plant needs.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec-hd"><h2>What We Hold To</h2></div>
+      <div class="notes">
+        {notes.map((n) => (
+          <div>
+            <span class="note-i"><Icon name={n.icon} /></span>
+            <h3>{n.title}</h3>
+            <p>{n.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap row">
+      <div class="ph"><Image src={img('growers')} alt="Two smiling growers in a greenhouse, a woman holding a potted fern and a gray-haired man in a sage green apron, with hanging plants behind them" widths={[480, 720, 960, 1300]} sizes="(max-width: 860px) calc(100vw - 40px), (max-width: 1480px) calc(55vw - 50px), 780px" quality={80} style="--pos:50% 30%" /></div>
+      <div>
+        <h2>Ruth and Tom, Still on the Benches</h2>
+        <p class="sum">They handed the greenhouses to Ellen in 2019, but you&rsquo;ll still find Ruth in the fern house most mornings and Tom at the potting bench on weekends. Ask either of them about anything with a lot number.</p>
+        <div class="ctas"><a class="btn" href={href('/visit/')}>Come Say Hello</a><a class="more" href={href('/journal/')}>Read the Journal</a></div>
+      </div>
+    </div>
+  </section>
+
+  <Close />
+</Base>

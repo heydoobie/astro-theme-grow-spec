@@ -1,0 +1,75 @@
+---
+import { Image } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Close from './Close.astro';
+import { site } from '../site.config';
+import { href, absolute, formatDate } from '../lib/url';
+
+interface Props {
+  post: CollectionEntry<'journal'> | CollectionEntry<'learn'>;
+  more: CollectionEntry<'journal'>[] | CollectionEntry<'learn'>[];
+  base: string;
+}
+const { post, more, base } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const url = absolute(`${base}${post.id}/`);
+const schema = [
+  {
+    '@type': 'BlogPosting',
+    headline: d.title,
+    description: d.description,
+    datePublished: d.pubDate.toISOString(),
+    ...(d.updatedDate ? { dateModified: d.updatedDate.toISOString() } : {}),
+    url,
+    mainEntityOfPage: url,
+    author: { '@id': `${absolute('/')}#business` },
+    publisher: { '@id': `${absolute('/')}#business` },
+  },
+];
+---
+<Base title={`${d.title} | ${site.titleSuffix}`} description={d.description} image={d.cover} type="article" schema={schema}>
+  <article>
+    <header class="wrap post-hd">
+      <h1>{d.title}</h1>
+      <p class="lede">{d.description}</p>
+      <p class="meta"><time datetime={d.pubDate.toISOString()}>{formatDate(d.pubDate)}</time></p>
+    </header>
+    <div class="wrap"><div class="band post-band"><Image src={d.cover} alt={d.coverAlt} widths={[768, 1280, 1920, 2048]} sizes="(max-width: 860px) calc(100vw - 40px), (max-width: 1480px) calc(100vw - 56px), 1424px" quality={82} loading="eager" fetchpriority="high" /></div></div>
+    <div class="wrap post-body">
+      <p class="back"><a class="more" href={href(base)}>{site.blog.back}</a></p>
+      <div class="prose">
+        <Content />
+        {d.updatedDate && <p class="updated">Updated <time datetime={d.updatedDate.toISOString()}>{formatDate(d.updatedDate)}</time></p>}
+      </div>
+    </div>
+  </article>
+  {more.length > 0 && (
+    <section class="sec">
+      <div class="wrap">
+        <div class="sec-hd"><h2>Keep Reading</h2></div>
+        <div class="cards">
+          {more.map((p) => (
+            <a class="card" href={href(`${base}${p.id}/`)}>
+              <div class="ph"><Image src={p.data.cover} alt={p.data.coverAlt} widths={[400, 640, 900]} sizes="(max-width: 860px) calc(100vw - 40px), (max-width: 1480px) calc(33vw - 35px), 464px" quality={80} /></div>
+              <h3>{p.data.title}</h3>
+              <p class="meta"><time datetime={p.data.pubDate.toISOString()}>{formatDate(p.data.pubDate)}</time></p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+  <Close />
+</Base>
+
+<style>
+  .post-band { aspect-ratio: 21 / 9; }
+  .back { padding-top: 12px; }
+  .updated { padding-top: 1em; color: var(--soft); font-size: 15.5px; }
+  @media (max-width: 860px) {
+    .post-band { aspect-ratio: 4 / 3; }
+    .back { order: 2; margin-top: 40px; }
+  }
+</style>

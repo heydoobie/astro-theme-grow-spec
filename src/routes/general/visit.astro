@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Close from '../../components/Close.astro';
+import Faq from '../../components/Faq.astro';
+import Icon from '../../components/Icon.astro';
+import OpenNow from '../../components/OpenNow.astro';
+import { generalSite as site } from '../../site.config';
+import { mapLink, telLink } from '../../lib/url';
+import { img } from '../../lib/images';
+
+const notes = [
+  { icon: 'car', title: 'Parking', text: 'A free gravel lot beside the front glasshouse, with room for trucks and trailers by the field rows.' },
+  { icon: 'basket', title: 'Carts', text: 'Flat carts and wagons wait at the door, and we’ll help load anything heavy into your car.' },
+  { icon: 'credit-card', title: 'Paying', text: 'Cash, cards, and tap to pay at the register in House 1, by the potting bench.' },
+  { icon: 'wheelchair', title: 'Getting Around', text: 'The main aisles are paved, level, and wide enough for a wheelchair or a stroller. The field rows are gravel.' },
+];
+const faq = [
+  { q: 'Can I bring my dog?', a: 'Leashed, friendly dogs are welcome in the glasshouses and the field rows. Some of our plants aren’t safe for pets to chew, so keep them close to you.' },
+  { q: 'Can you hold a plant for me?', a: 'Yes. Call with the lot number and we’ll tag one and set it aside for a day. For trees and big orders, we can hold them for a week with a deposit.' },
+  { q: 'Is the greenhouse warm in winter?', a: 'The houseplant houses stay around 65 degrees all year, so it’s a nice place to spend a gray afternoon. The field rows are outside, so dress for the weather.' },
+  { q: 'Do you open on holidays?', a: 'We’re open short hours on most holidays and closed on Thanksgiving, Christmas, and New Year’s Day. Holiday hours go up on the door and on Instagram a week ahead.' },
+];
+---
+<Base title={`Visit | ${site.titleSuffix}`} description="Seedlot is at 2200 Mill Road in Alder Grove. Hours, directions, parking, carts, and what to know before you come out to the greenhouses." image={img('entrance')}>
+  <section class="wrap page-hd">
+    <h1>Visit the Greenhouses</h1>
+    <p class="lede">Find us on Mill Road, a mile south of the river bridge. Grab a cart at the door and take your time. Every lot has its card.</p>
+  </section>
+
+  <div class="wrap"><div class="band wide"><Image src={img('entrance')} alt="The open double doors of a white glass greenhouse at the end of a gravel path, with benches of potted geraniums, hanging baskets, and green carts inside" widths={[768, 1280, 1920, 2048]} sizes="(max-width: 860px) calc(100vw - 40px), (max-width: 1480px) calc(100vw - 56px), 1424px" quality={80} loading="eager" fetchpriority="high" style="--pos:55% 55%" /></div></div>
+
+  <section class="sec">
+    <div class="wrap find">
+      <div>
+        <h2>Address and Directions</h2>
+        <p class="street-big">{site.address.street}<br>{site.address.city}, {site.address.region} {site.address.postalCode}</p>
+        <p class="corner">{site.corner}. Turn in at the row of firs, and the lot is on your left.</p>
+        <div class="ctas"><a class="btn" href={mapLink(site.geo.lat, site.geo.lng)} rel="noopener">Get Directions</a><a class="btn line" href={telLink(site.phone)}>{site.phone}</a></div>
+      </div>
+      <div class="store">
+        <h3>Hours</h3>
+        <OpenNow />
+        <dl class="hours">{site.hours.map((h) => <div><dt>{h.days}</dt><dd>{h.hours}</dd></div>)}</dl>
+        <p class="store-note">The field rows close half an hour before the glasshouses do.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="notes">
+        {notes.map((n) => (
+          <div>
+            <span class="note-i"><Icon name={n.icon} /></span>
+            <h3>{n.title}</h3>
+            <p>{n.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <h2 class="faq-title">Before You Come Out</h2>
+      <Faq items={faq} />
+    </div>
+  </section>
+
+  <Close secondary={{ label: 'Potting and Delivery', href: '/potting/' }} />
+</Base>

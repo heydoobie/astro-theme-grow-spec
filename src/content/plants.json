@@ -1,0 +1,44 @@
+[
+  {
+    "id": "houseplants",
+    "order": 0,
+    "name": "Houseplants",
+    "note": "Grown in Houses 1 and 2 under shade cloth, so they're used to indoor light before they ever leave the bench.",
+    "lots": [
+      { "lot": "2417", "name": "Swiss Cheese Plant", "botanical": "Monstera deliciosa", "status": "Ready Now", "pot": "10 in Pot", "price": "$38", "light": "Bright, indirect", "water": "Every 7 to 10 days", "size": "24 in tall", "grown": "House 2", "featured": true },
+      { "lot": "2422", "name": "Snake Plant", "botanical": "Dracaena trifasciata", "status": "Ready Now", "pot": "8 in Pot", "price": "$26", "light": "Low to bright", "water": "Every 2 to 3 weeks", "size": "20 in tall", "grown": "House 2" },
+      { "lot": "2431", "name": "Fiddle Leaf Fig", "botanical": "Ficus lyrata", "status": "Limited", "pot": "12 in Pot", "price": "$64", "light": "Bright, indirect", "water": "Every 7 days", "size": "4 ft tall", "grown": "House 1" },
+      { "lot": "2436", "name": "Golden Pothos", "botanical": "Epipremnum aureum", "status": "Ready Now", "pot": "6 in Hanging", "price": "$18", "light": "Low to bright", "water": "Every 7 to 10 days", "size": "30 in trails", "grown": "House 2" },
+      { "lot": "2440", "name": "Peace Lily", "botanical": "Spathiphyllum wallisii", "status": "Ready Now", "pot": "8 in Pot", "price": "$24", "light": "Low to medium", "water": "When the top inch is dry", "size": "22 in tall", "grown": "House 1" },
+      { "lot": "2448", "name": "Boston Fern", "botanical": "Nephrolepis exaltata", "status": "Just Potted", "pot": "10 in Hanging", "price": "$28", "light": "Bright, indirect", "water": "Keep evenly moist", "size": "24 in wide", "grown": "House 3" }
+    ]
+  },
+  {
+    "id": "starts",
+    "order": 1,
+    "name": "Vegetable and Herb Starts",
+    "note": "Sown in House 4 from late winter, then moved to the cold frames to harden off before they go home with you.",
+    "lots": [
+      { "lot": "3105", "name": "Cherry Tomato", "botanical": "Solanum lycopersicum", "status": "Ready Now", "pot": "4 in Pot", "price": "$5", "light": "Full sun", "water": "Daily once planted", "size": "10 in tall", "grown": "House 4" },
+      { "lot": "3112", "name": "Sweet Basil", "botanical": "Ocimum basilicum", "status": "Ready Now", "pot": "4 in Pot", "price": "$5", "light": "Full sun", "water": "Keep evenly moist", "size": "6 in tall", "grown": "House 4" },
+      { "lot": "3118", "name": "Lacinato Kale", "botanical": "Brassica oleracea", "status": "Ready Now", "pot": "Six-Pack", "price": "$6", "light": "Sun to part shade", "water": "Every 2 to 3 days", "size": "5 in tall", "grown": "House 5" },
+      { "lot": "3124", "name": "Butter Lettuce", "botanical": "Lactuca sativa", "status": "Ready Now", "pot": "Six-Pack", "price": "$6", "light": "Part shade", "water": "Keep evenly moist", "size": "4 in tall", "grown": "House 5" },
+      { "lot": "3130", "name": "Bell Pepper", "botanical": "Capsicum annuum", "status": "Hardening Off", "pot": "4 in Pot", "price": "$5", "light": "Full sun", "water": "Every 2 to 3 days", "size": "8 in tall", "grown": "Cold Frame" },
+      { "lot": "3137", "name": "Flat-Leaf Parsley", "botanical": "Petroselinum crispum", "status": "Ready Now", "pot": "4 in Pot", "price": "$5", "light": "Sun to part shade", "water": "Keep evenly moist", "size": "6 in tall", "grown": "House 4" }
+    ]
+  },
+  {
+    "id": "trees-and-shrubs",
+    "order": 2,
+    "name": "Trees and Shrubs",
+    "note": "Grown in the field rows and the lath house behind the glasshouses, in pots big enough to plant straight into the ground.",
+    "lots": [
+      { "lot": "5208", "name": "Japanese Maple", "botanical": "Acer palmatum", "status": "Ready Now", "pot": "5 Gal", "price": "$89", "light": "Part shade", "water": "Weekly the first summer", "size": "4 ft tall", "grown": "Field Rows" },
+      { "lot": "5214", "name": "Serviceberry", "botanical": "Amelanchier alnifolia", "status": "Ready Now", "pot": "7 Gal", "price": "$110", "light": "Sun to part shade", "water": "Weekly the first summer", "size": "6 ft tall", "grown": "Field Rows" },
+      { "lot": "5221", "name": "Highbush Blueberry", "botanical": "Vaccinium corymbosum", "status": "Ready Now", "pot": "3 Gal", "price": "$36", "light": "Full sun", "water": "Twice a week in summer", "size": "30 in tall", "grown": "Field Rows" },
+      { "lot": "5227", "name": "Panicle Hydrangea", "botanical": "Hydrangea paniculata", "status": "Ready Now", "pot": "3 Gal", "price": "$42", "light": "Sun to part shade", "water": "Weekly", "size": "3 ft tall", "grown": "Lath House" },
+      { "lot": "5233", "name": "English Lavender", "botanical": "Lavandula angustifolia", "status": "Ready Now", "pot": "1 Gal", "price": "$16", "light": "Full sun", "water": "Every 10 days once rooted", "size": "18 in tall", "grown": "Field Rows" },
+      { "lot": "5240", "name": "Red Twig Dogwood", "botanical": "Cornus sericea", "status": "Just Potted", "pot": "2 Gal", "price": "$32", "light": "Sun to part shade", "water": "Keep moist the first year", "size": "3 ft tall", "grown": "Lath House" }
+    ]
+  }
+]

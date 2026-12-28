@@ -1,0 +1,37 @@
+---
+import { site } from '../site.config';
+import { href, telLink } from '../lib/url';
+import { logoSize } from '../lib/brand';
+import Icon from './Icon.astro';
+import logo from '../assets/brand/logo.svg?url';
+
+const path = Astro.url.pathname;
+const current = (link: string) => (path === href(link) || (link !== '/' && path.startsWith(href(link))) ? 'page' : undefined);
+// The lockup is drawn at header size: 27 pixels tall sets the name at 25 pixels with the mark beside it.
+const w = (h: number) => Math.round((logoSize.width / logoSize.height) * h);
+---
+<header class="hd">
+  <a class="logo" href={href('/')}><img src={logo} alt={site.name} width={w(27)} height="27"></a>
+  <nav class="nav" aria-label="Main">
+    {site.nav.map((n) => <a href={href(n.href)} aria-current={current(n.href)}>{n.label}</a>)}
+  </nav>
+  <div class="hd-end">
+    <a class="pick" href={href(site.pickup.href)}><Icon name="map-pin" />{site.pickup.label}</a>
+    <a class="btn sm" href={href(site.cta.href)}>{site.cta.label}</a>
+    <button class="menu-btn" type="button" popovertarget="menu" aria-label="Open menu"><Icon name="list" /></button>
+  </div>
+</header>
+<div class="sheet" id="menu" popover>
+  <div class="sheet-top">
+    <a class="logo" href={href('/')}><img src={logo} alt={site.name} width={w(27)} height="27"></a>
+    <button class="sheet-close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close menu"><Icon name="x" /></button>
+  </div>
+  <nav class="sheet-nav" aria-label="Menu">
+    <a href={href('/')} aria-current={path === href('/') ? 'page' : undefined}>Home</a>
+    {site.nav.map((n) => <a href={href(n.href)} aria-current={current(n.href)}>{n.label}</a>)}
+  </nav>
+  <div class="sheet-end">
+    <a class="btn" href={href(site.cta.href)}>{site.cta.label}</a>
+    <p>{site.address.street}, {site.address.city}<br><a href={telLink(site.phone)}>{site.phone}</a></p>
+  </div>
+</div>

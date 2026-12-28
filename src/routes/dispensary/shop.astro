@@ -1,0 +1,106 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { dispensarySite as site } from '../../site.config';
+import { href } from '../../lib/url';
+import { categories, categoryHref } from '../../lib/menu';
+
+const embed = site.menu.embed.trim();
+const lots = (await getCollection('lots')).sort((a, b) => a.data.order - b.data.order);
+// Lots whose report link still points back here have no report of their own yet, so the setup note shows.
+const missing = lots.some((l) => l.data.coa.includes('#lab-reports'));
+---
+<Base title={`Shop the Menu | ${site.titleSuffix}`} description="Browse today's menu at Seedlot, see the lab report for every lot, and order ahead for pickup on Main Street or at the greenhouses in Alder Grove.">
+  <section class="wrap page-hd">
+    <h1>Shop the Menu</h1>
+    <p class="lede">Pick a shop, browse what&rsquo;s on the shelves today, and order ahead for pickup. Pay at the counter with cash or debit, and bring a valid ID.</p>
+  </section>
+
+  <section class="sec" style="padding-top:0">
+    <div class="wrap">
+      <nav aria-label="Categories">
+        <ul class="jump">{categories.map((c) => <li><a href={href(categoryHref(c.slug))}>{c.name}</a></li>)}</ul>
+      </nav>
+      <div class="menu-slot">
+        {embed ? (
+          <Fragment set:html={embed} />
+        ) : (
+          <div class="empty">
+            <span class="note-i"><Icon name="storefront" /></span>
+            <div>
+              <h2>Your Menu Goes Here</h2>
+              <p>This is the spot for your live menu. This theme works with the embed code from Dutchie, Dispense, Treez, Sweed, or Jane, so shoppers browse and order without leaving your site.</p>
+              <ol>
+                <li>Copy the embed snippet from your menu provider&rsquo;s dashboard.</li>
+                <li>Paste it into <code>menu.embed</code> in <code>src/site.config.ts</code>.</li>
+                <li>Set <code>menu.categoryHref</code> to match your provider&rsquo;s category links, so the tiles on the home page open the right shelf.</li>
+              </ol>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="lab-reports">
+    <div class="wrap">
+      <div class="sec-hd">
+        <h2>Lab Reports for Every Lot</h2>
+        <p>Every lot is tested by a state-licensed lab before it goes on the shelf. Here&rsquo;s each one on the shelf now, with its numbers and its full report. Ask at the counter for a printed copy.</p>
+      </div>
+      <div class="lab-table" role="table" aria-label="Lots and lab results">
+        <div class="lab-row lab-head" role="row">
+          <span role="columnheader">Lot</span><span role="columnheader">Name</span><span role="columnheader">Type</span><span role="columnheader">THC</span><span role="columnheader">CBD</span><span role="columnheader">Harvested</span><span role="columnheader">Report</span>
+        </div>
+        {lots.map((l) => (
+          <div class="lab-row" role="row" id={`lot-${l.data.lot}`}>
+            <span role="cell" class="lab-lot">{l.data.lot}</span>
+            <span role="cell" class="lab-name">{l.data.name}</span>
+            <span role="cell" data-label="Type">{l.data.type}</span>
+            <span role="cell" data-label="THC">{l.data.thc}</span>
+            <span role="cell" data-label="CBD">{l.data.cbd}</span>
+            <span role="cell" data-label="Harvested">{l.data.harvested}</span>
+            <span role="cell"><a class="coa" href={href(l.data.coa)}><Icon name="file-text" />Lab Report</a></span>
+          </div>
+        ))}
+      </div>
+      {missing && (
+        <div class="empty coa-note">
+          <span class="note-i"><Icon name="flask" /></span>
+          <div>
+            <h2>Your Lab Reports Go Here</h2>
+            <p>Each lot&rsquo;s report link comes from its <code>coa</code> field in <code>src/content/lots.json</code>. In this demo they point back to this section. Point each one at that lot&rsquo;s certificate of analysis from your lab.</p>
+            <ol>
+              <li>Save each lot&rsquo;s report as a PDF in <code>public/coa/</code>, named for the lot, like <code>lot-1126.pdf</code>.</li>
+              <li>Set that lot&rsquo;s <code>coa</code> to <code>/coa/lot-1126.pdf</code>, or paste the link your lab gives you instead.</li>
+              <li>When every lot has its own report, this note goes away on its own.</li>
+            </ol>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .menu-slot { margin-top: 28px; min-height: 360px; }
+  #lab-reports { scroll-margin-top: 24px; }
+  .lab-table { display: grid; gap: 6px; font: 400 15px/1.4 var(--mono); }
+  .lab-row { display: grid; grid-template-columns: 80px minmax(0, 1.6fr) minmax(0, 0.8fr) minmax(0, 0.7fr) minmax(0, 0.7fr) minmax(0, 1fr) 128px; gap: 20px; align-items: center; padding: 16px 24px; border-radius: 12px; background: var(--card); }
+  .lab-head { padding-block: 6px; background: none; color: var(--soft); font-size: 13px; }
+  .lab-lot { color: var(--soft); }
+  .lab-name { color: var(--green); font: 500 18px/1.3 var(--sans); letter-spacing: -0.02em; }
+  .lab-row > :last-child { justify-self: end; }
+  .lab-row .coa { margin: 0; padding: 0; font-size: 15.5px; }
+  .coa-note { margin-top: 40px; }
+  @media (max-width: 860px) {
+    .menu-slot { margin-top: 24px; }
+    .lab-head { display: none; }
+    .lab-row { grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; padding: 18px 18px 20px; }
+    .lab-name { grid-column: 2; }
+    .lab-row [data-label] { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 16px; }
+    .lab-row [data-label]::before { content: attr(data-label); color: var(--soft); }
+    .lab-row span:last-child { grid-column: 1 / -1; justify-self: start; margin-top: 8px; }
+  }
+</style>

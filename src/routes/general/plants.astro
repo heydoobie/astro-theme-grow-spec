@@ -1,0 +1,71 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Close from '../../components/Close.astro';
+import Spec from '../../components/Spec.astro';
+import { generalSite as site } from '../../site.config';
+import { href, absolute } from '../../lib/url';
+import { img } from '../../lib/images';
+import { plantSpec } from '../../lib/specs';
+
+const sections = (await getCollection('plants')).sort((a, b) => a.data.order - b.data.order);
+const schema = [
+  {
+    '@type': 'OfferCatalog',
+    name: `${site.name} Plants`,
+    url: absolute('/plants/'),
+    itemListElement: sections.map((s) => ({
+      '@type': 'OfferCatalog',
+      name: s.data.name,
+      itemListElement: s.data.lots.map((l) => ({
+        '@type': 'Offer',
+        price: l.price.replace(/^\$/, ''),
+        priceCurrency: 'USD',
+        availability: 'https://schema.org/InStoreOnly',
+        itemOffered: { '@type': 'Product', name: l.name, description: `${l.botanical}, ${l.size}, in a ${l.pot.toLowerCase()}`, sku: `Lot ${l.lot}` },
+      })),
+    })),
+  },
+];
+---
+<Base title={`Plants | ${site.titleSuffix}`} description="Every lot on the benches at Seedlot, with its light, water, size, pot, price, and where it grew. Houseplants, vegetable and herb starts, and trees and shrubs." image={img('aisle')} schema={schema}>
+  <section class="wrap page-hd">
+    <h1>Every Lot on the Benches</h1>
+    <p class="lede">What&rsquo;s growing and ready this week, with the card for every lot. Come pick it out in person, or call and we&rsquo;ll set it aside for a day.</p>
+    <div class="ctas"><a class="btn" href={href('/visit/')}>Plan a Visit</a><a class="btn line" href={href('/potting/')}>Potting and Delivery</a></div>
+  </section>
+
+  <div class="wrap"><div class="band wide"><Image src={img('aisle')} alt="A long aisle through a bright glass greenhouse, with houseplants on benches to the left and trays of flowering lavender and violas to the right" widths={[768, 1280, 1920, 2048]} sizes="(max-width: 860px) calc(100vw - 40px), (max-width: 1480px) calc(100vw - 56px), 1424px" quality={80} loading="eager" fetchpriority="high" style="--pos:50% 60%" /></div></div>
+
+  <nav class="wrap jump-nav" aria-label="Kinds of plants">
+    <ul class="jump">{sections.map((s) => <li><a href={`#${s.id}`}>{s.data.name}</a></li>)}</ul>
+  </nav>
+
+  {sections.map((s, n) => (
+    <section class:list={['sec', 'plant-sec', n === sections.length - 1 && 'last']} id={s.id}>
+      <div class="wrap">
+        <div class="sec-hd">
+          <h2>{s.data.name}</h2>
+          <p>{s.data.note}</p>
+        </div>
+        <div class="lots">
+          {s.data.lots.map((l) => <Spec {...plantSpec(l, s.id)} />)}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <Close title="Find It on the Bench" text="Every lot here is on the benches today. Bring the lot number and we’ll walk you to it." primary={{ label: 'Plan a Visit', href: '/visit/' }} secondary={{ label: 'Potting and Delivery', href: '/potting/' }} />
+</Base>
+
+<style>
+  .jump-nav { padding-top: 48px; }
+  .plant-sec { scroll-margin-top: 24px; }
+  section.plant-sec.sec { padding-top: 96px; padding-bottom: 0; }
+  section.plant-sec.sec.last { padding-bottom: var(--sec); }
+  @media (max-width: 860px) {
+    .jump-nav { padding-top: 32px; }
+    section.plant-sec.sec { padding-top: 72px; }
+  }
+</style>

@@ -1,0 +1,61 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Close from '../../components/Close.astro';
+import OpenNow from '../../components/OpenNow.astro';
+import { dispensarySite as site } from '../../site.config';
+import { mapLink, telLink, absolute } from '../../lib/url';
+import { img } from '../../lib/images';
+
+const stores = (await getCollection('locations')).sort((a, b) => a.data.order - b.data.order);
+const schema = stores.map((s) => ({
+  '@type': 'Store',
+  '@id': `${absolute('/locations/')}#${s.id}`,
+  name: `${site.name} ${s.data.name}`,
+  url: absolute('/locations/'),
+  telephone: s.data.phone,
+  parentOrganization: { '@id': `${absolute('/')}#business` },
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: s.data.street,
+    addressLocality: s.data.city,
+    addressRegion: s.data.region,
+    postalCode: s.data.postalCode,
+    addressCountry: 'US',
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: s.data.lat, longitude: s.data.lng },
+  openingHoursSpecification: s.data.hours.map((h) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: h.dayOfWeek,
+    opens: h.opens,
+    closes: h.closes,
+  })),
+}));
+---
+<Base title={`Locations | ${site.titleSuffix}`} description="Two Seedlot shops in Alder Grove, one on Main Street and one at the greenhouses on Mill Road. Hours, phone numbers, and directions." image={img('main-street')} schema={schema}>
+  <section class="wrap page-hd">
+    <h1>Two Shops in Alder Grove</h1>
+    <p class="lede">One in an old brick storefront on Main Street and one on the farm, a short walk from the greenhouses. Both carry the full menu and take order-ahead pickup. Bring a valid ID that shows you&rsquo;re 21 or older.</p>
+  </section>
+
+  <section class="sec" style="padding-top:0">
+    <div class="wrap">
+      {stores.map((s, i) => (
+        <article class="place" id={s.id}>
+          <div class="ph"><Image src={img(s.data.image)} alt={s.data.imageAlt} widths={[480, 720, 960, 1300, 1600]} sizes="(max-width: 860px) calc(100vw - 40px), (max-width: 1480px) calc(56vw - 60px), 790px" quality={80} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} style="--pos:50% 55%" /></div>
+          <div>
+            <h2>{s.data.name}</h2>
+            <OpenNow hours={s.data.hours} />
+            <address>{s.data.street}<br>{s.data.city}, {s.data.region} {s.data.postalCode}</address>
+            <dl class="hours">{s.data.hours.map((h) => <div><dt>{h.days}</dt><dd>{h.label}</dd></div>)}</dl>
+            <p class="note-line">{s.data.note}</p>
+            <div class="ctas"><a class="btn" href={mapLink(s.data.lat, s.data.lng)} rel="noopener">Get Directions</a><a class="btn line" href={telLink(s.data.phone)}>{s.data.phone}</a></div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <Close title="Order Ahead for Pickup" text="Pick a shop and a time, and your order will be waiting at the counter." secondary={{ label: 'See the Deals', href: '/deals/' }} />
+</Base>

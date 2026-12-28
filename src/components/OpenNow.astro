@@ -1,0 +1,50 @@
+---
+// "Open today until 6 PM" (or when you open next), worked out in the visitor's browser in your time zone, so a
+// static page never goes stale. Until the script runs (or with JavaScript off) it shows a plain fallback line.
+import { site, type OpeningHours } from '../site.config';
+
+interface Props {
+  hours?: OpeningHours[];
+  class?: string;
+}
+const { hours = site.openingHours, class: cls } = Astro.props;
+const days = new Set(hours.flatMap((h) => h.dayOfWeek));
+const fallback = days.size === 7 ? 'Open seven days a week' : 'See our hours';
+---
+<span class:list={['now', cls]} data-hours={JSON.stringify({ tz: site.timeZone, hours })}>{fallback}</span>
+<script>
+  type Spec = { dayOfWeek: string[]; opens: string; closes: string };
+  const week = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const nice = (t: string) => {
+    const h = Number(t.slice(0, 2));
+    const m = t.slice(3, 5);
+    return `${h % 12 || 12}${m === '00' ? '' : `:${m}`} ${h < 12 || h === 24 ? 'AM' : 'PM'}`;
+  };
+  document.querySelectorAll<HTMLElement>('[data-hours]').forEach((el) => {
+    const { tz, hours } = JSON.parse(el.dataset.hours ?? '{}') as { tz: string; hours: Spec[] };
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'long', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
+        .formatToParts(new Date())
+        .map((p) => [p.type, p.value]),
+    );
+    const today = week.indexOf(parts.weekday);
+    if (today < 0) return;
+    const now = Number(parts.hour) * 60 + Number(parts.minute);
+    const on = (day: number) => hours.find((h) => h.dayOfWeek.includes(week[day]));
+    const t = on(today);
+    let line = '';
+    if (t && now >= mins(t.opens) && now < mins(t.closes)) line = `Open today until ${nice(t.closes)}`;
+    else if (t && now < mins(t.opens)) line = `Opens today at ${nice(t.opens)}`;
+    else {
+      for (let i = 1; i <= 7; i++) {
+        const next = on((today + i) % 7);
+        if (next) {
+          line = `Closed now, opens ${i === 1 ? 'tomorrow' : week[(today + i) % 7]} at ${nice(next.opens)}`;
+          break;
+        }
+      }
+    }
+    if (line) el.textContent = line;
+  });
+</script>

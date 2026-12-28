@@ -1,0 +1,44 @@
+---
+import { site } from '../site.config';
+import { logoSize } from '../lib/brand';
+import logo from '../assets/brand/logo.svg?url';
+
+const w = Math.round((logoSize.width / logoSize.height) * 27);
+---
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <div class="gate-box">
+    <img src={logo} alt={site.name} width={w} height="27">
+    <h2 id="gate-title">Are You 21 or Older?</h2>
+    <p>You need to be 21 or older to visit this site. Please confirm your age.</p>
+    <div class="ctas">
+      <button class="btn" type="button" data-age="yes">Yes, I&rsquo;m 21 or Older</button>
+      <button class="btn line" type="button" data-age="no">No</button>
+    </div>
+    <label><input type="checkbox" id="gate-remember" checked>Remember me on this device for 30 days</label>
+    <p class="no" role="status">Sorry, you need to be 21 or older to visit.</p>
+  </div>
+</div>
+<script>
+  const gate = document.getElementById('gate');
+  const root = document.documentElement;
+  if (gate && !root.classList.contains('age-ok')) {
+    root.classList.add('gate-open');
+    gate.querySelector<HTMLButtonElement>('[data-age="yes"]')?.focus();
+    gate.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-age]');
+      if (!btn) return;
+      if (btn.dataset.age === 'yes') {
+        const remember = document.querySelector<HTMLInputElement>('#gate-remember')?.checked;
+        const until = Date.now() + (remember ? 30 * 864e5 : 0);
+        try {
+          if (remember) localStorage.setItem('age-ok', String(until));
+          sessionStorage.setItem('age-ok', '1');
+        } catch {}
+        root.classList.add('age-ok');
+        root.classList.remove('gate-open');
+      } else {
+        gate.classList.add('denied');
+      }
+    });
+  }
+</script>

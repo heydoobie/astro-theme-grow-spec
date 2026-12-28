@@ -1,0 +1,104 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Close from '../../components/Close.astro';
+import Faq from '../../components/Faq.astro';
+import Spec from '../../components/Spec.astro';
+import { generalSite as site } from '../../site.config';
+import { href } from '../../lib/url';
+import { img } from '../../lib/images';
+
+// The sample potting ticket beside the steps. Change it to suit your own potting bench.
+const ticket = {
+  lot: 'Potting Ticket 318',
+  status: 'Ready at 2:15',
+  title: 'Swiss Cheese Plant',
+  sub: 'Lot 2417, stepped up to a 12 in pot',
+  chips: ['Repot', '12 in Clay', '$12'],
+  rows: [
+    { label: 'Mix', value: 'Houseplant mix, extra bark' },
+    { label: 'Depth', value: 'Same as the nursery pot' },
+    { label: 'First Water', value: 'Done at the bench' },
+    { label: 'Pickup', value: 'Potting bench, House 1', gap: true },
+  ],
+};
+// Delivery zones, by distance from the greenhouses.
+const zones = [
+  { lot: 'Zone 1', status: 'Next day', title: 'Within 5 Miles', text: 'Most of Alder Grove and the river road. Houseplants, starts, and trees in any size.', chips: ['Delivery', '$15'] },
+  { lot: 'Zone 2', status: 'Within 48 hours', title: '5 to 10 Miles', text: 'Out to the county line on the north and east sides. Orders over $250 ride free.', chips: ['Delivery', '$25'] },
+  { lot: 'Planting', status: 'By appointment', title: 'Delivered and Planted', text: 'For trees and shrubs in 5 gallon pots and up. We dig, plant, mulch, and water it in.', chips: ['Planting', 'From $45'] },
+];
+const faq = [
+  { q: 'Can I bring my own pot?', a: 'Yes. Bring any pot with a drainage hole and we’ll pot into it for the same price. If it has no hole, we can drill one in most clay and ceramic pots for $5.' },
+  { q: 'How long does potting take?', a: 'Most houseplants take about fifteen minutes. On spring weekends, give us half an hour, or drop your plant off and pick it up later in the day.' },
+  { q: 'Which days do you deliver?', a: 'Tuesday through Saturday. We call the day before with a two-hour window, and we set everything where you want it, inside or out.' },
+  { q: 'Will you take back a plant that doesn’t make it?', a: 'Trees and shrubs from our field rows carry a one-year guarantee when they’re planted and watered as the card says. Bring back the plant or a photo with the lot tag, and we’ll replace it once.' },
+];
+---
+<Base title={`Potting and Delivery | ${site.titleSuffix}`} description="Seedlot will pot any plant in fresh mix while you shop, and deliver houseplants, starts, and trees within 10 miles of the greenhouses on Mill Road." image={img('potting-bench')}>
+  <section class="wrap page-hd">
+    <h1>Potting and Delivery</h1>
+    <p class="lede">Pick a plant and a pot and we&rsquo;ll pot it up at the bench while you shop. Anything too big for the car, we&rsquo;ll bring to you, and plant it if you like.</p>
+    <div class="ctas"><a class="btn" href={site.pottingLink}>Book a Potting</a><a class="btn line" href={site.deliveryLink}>Ask About Delivery</a></div>
+  </section>
+
+  <section class="sec" style="padding-top:24px">
+    <div class="wrap split ahead">
+      <div>
+        <h2>How Potting Works</h2>
+        <ol class="steps">
+          <li><span class="n">01</span><div><b>Pick a Plant and a Pot</b><span>Any lot on the benches, and any pot from the wall beside the potting bench, or bring your own.</span></div></li>
+          <li><span class="n">02</span><div><b>We Pot It Up</b><span>Fresh mix suited to the plant, set at the right depth, and a good first watering.</span></div></li>
+          <li><span class="n">03</span><div><b>Pick It Up at the Bench</b><span>Your plant waits at the potting bench in House 1 with its ticket. Soil and cleanup are on us.</span></div></li>
+        </ol>
+      </div>
+      <Spec {...ticket} class="ticket" />
+    </div>
+  </section>
+
+  <section class="sec" id="delivery">
+    <div class="wrap">
+      <div class="band wide"><Image src={img('potting-bench')} alt="A long wooden potting bench inside a glass greenhouse with galvanized bins of potting mix, bark, and perlite, stacked clay pots underneath, and a hanging fern above" widths={[768, 1280, 1920, 2048]} sizes="(max-width: 860px) calc(100vw - 40px), (max-width: 1480px) calc(100vw - 56px), 1424px" quality={80} style="--pos:55% 60%" /></div>
+      <div class="sec-hd zones-hd">
+        <h2>Delivery From the Greenhouses</h2>
+        <div>
+          <p>Houseplants, starts, and trees go out in our own van, wrapped and upright, Tuesday through Saturday.</p>
+          <div class="ctas"><a class="btn" href={site.deliveryLink}>Ask About Delivery</a></div>
+        </div>
+      </div>
+      <div class="lots">
+        {zones.map((z) => <Spec lot={z.lot} status={z.status} statusIcon="truck" title={z.title} text={z.text} chips={z.chips} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap row flip">
+      <div class="ph"><Image src={img('delivery')} alt="A green garden cart loaded with potted palms, a young olive tree, and houseplants wrapped in brown paper, by the open door of a greenhouse" widths={[480, 720, 960, 1300]} sizes="(max-width: 860px) calc(100vw - 40px), (max-width: 1480px) calc(55vw - 50px), 780px" quality={80} style="--pos:50% 55%" /></div>
+      <div>
+        <h2>Wrapped, Upright, and Set Where You Want It</h2>
+        <p class="sum">We wrap pots in paper, stand every plant upright in the van, and carry it to the spot you pick, inside or out. Big trees come with a quick note on where and how deep to plant.</p>
+        <div class="ctas"><a class="btn" href={site.deliveryLink}>Ask About Delivery</a><a class="more" href={href('/plants/')}>See the Plants</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <h2 class="faq-title">Potting and Delivery Questions</h2>
+      <Faq items={faq} />
+    </div>
+  </section>
+
+  <Close title="Pick It Out and We’ll Do the Rest" text="Choose a plant and a pot on the benches, and leave the soil, the lifting, and the drive to us." secondary={{ label: 'Plan a Visit', href: '/visit/' }} />
+</Base>
+
+<style>
+  .ahead { align-items: center; }
+  .ahead .ticket { width: 100%; max-width: 460px; justify-self: end; }
+  .zones-hd { margin-top: 72px; }
+  @media (max-width: 860px) {
+    .ahead .ticket { justify-self: stretch; max-width: none; }
+    .zones-hd { margin-top: 48px; }
+  }
+</style>

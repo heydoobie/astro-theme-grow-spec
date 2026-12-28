@@ -1,0 +1,10 @@
+[
+  {"id": "first", "order": 0, "day": "Any day", "title": "First Visit", "details": "20% off your first order with us. Just tell us at the counter."},
+  {"id": "monday", "order": 1, "day": "Monday", "title": "Fresh Lot Monday", "details": "10% off any lot harvested in the last 30 days."},
+  {"id": "tuesday", "order": 2, "day": "Tuesday", "title": "Pre-Roll Tuesday", "details": "15% off every pre-roll, singles and packs."},
+  {"id": "wednesday", "order": 3, "day": "Wednesday", "title": "Midweek Edibles", "details": "15% off edibles and drinks, all day."},
+  {"id": "thursday", "order": 4, "day": "Thursday", "title": "Bring It Back", "details": "Return any empty Seedlot jar and take $2 off your order."},
+  {"id": "friday", "order": 5, "day": "Friday", "title": "Early Friday", "details": "10% off every order picked up before noon."},
+  {"id": "weekend", "order": 6, "day": "Saturday and Sunday", "title": "Weekend Vapes", "details": "15% off cartridges and all-in-one devices."},
+  {"id": "veterans", "order": 7, "day": "Any day", "title": "Veterans and Seniors", "details": "10% off every order with a valid veteran or senior ID."}
+]

@@ -1,0 +1,94 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { site } from '../site.config';
+import { absolute, href } from '../lib/url';
+import { img } from '../lib/images';
+import grotesk400 from '@fontsource/space-grotesk/files/space-grotesk-latin-400-normal.woff2?url';
+import grotesk500 from '@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2?url';
+import mono400 from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url';
+
+export interface Props {
+  title: string;
+  description: string;
+  image?: ImageMetadata;
+  noindex?: boolean;
+  type?: 'website' | 'article';
+  schema?: Record<string, unknown>[];
+}
+const { title, description, image = img(site.variant === 'general' ? 'hero' : 'grow-house'), noindex = false, type = 'website', schema = [] } = Astro.props;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const og = await getImage({ src: image, format: 'jpg', width: 1200, height: 630, fit: 'cover', quality: 82 });
+const ogUrl = new URL(og.src, site.url).href;
+const home = absolute('/');
+const postal = {
+  '@type': 'PostalAddress',
+  streetAddress: site.address.street,
+  addressLocality: site.address.city,
+  addressRegion: site.address.region,
+  postalCode: site.address.postalCode,
+  addressCountry: site.address.country,
+};
+const business =
+  site.variant === 'general'
+    ? {
+        '@type': 'GardenStore',
+        '@id': `${home}#business`,
+        name: site.name,
+        url: home,
+        description: site.description,
+        telephone: site.phone,
+        email: site.email,
+        priceRange: site.priceRange,
+        image: new URL((await getImage({ src: img('hero'), format: 'jpg', width: 1600 })).src, site.url).href,
+        address: postal,
+        geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng },
+        openingHoursSpecification: site.openingHours.map((h) => ({ '@type': 'OpeningHoursSpecification', ...h })),
+      }
+    : {
+        '@type': 'Organization',
+        '@id': `${home}#business`,
+        name: site.name,
+        url: home,
+        description: site.description,
+        telephone: site.phone,
+        email: site.email,
+        address: postal,
+      };
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${home}#site`, name: site.name, url: home, publisher: { '@id': `${home}#business` } },
+    business,
+    { '@type': 'WebPage', '@id': `${canonical}#page`, url: canonical, name: title, description, isPartOf: { '@id': `${home}#site` } },
+    ...schema,
+  ],
+};
+---
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content={description}>
+{noindex ? <meta name="robots" content="noindex, follow"> : <link rel="canonical" href={canonical}>}
+<link rel="preload" href={grotesk500} as="font" type="font/woff2" crossorigin>
+<link rel="preload" href={grotesk400} as="font" type="font/woff2" crossorigin>
+<link rel="preload" href={mono400} as="font" type="font/woff2" crossorigin>
+<link rel="icon" href={href('/favicon.ico')} sizes="32x32">
+<link rel="icon" href={href('/favicon.svg')} type="image/svg+xml">
+<link rel="apple-touch-icon" href={href('/apple-touch-icon.png')}>
+<meta name="theme-color" content="#173d32">
+<meta property="og:type" content={type}>
+<meta property="og:site_name" content={site.name}>
+<meta property="og:url" content={canonical}>
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:image" content={ogUrl}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={title}>
+<meta name="twitter:description" content={description}>
+<meta name="twitter:image" content={ogUrl}>
+<link rel="alternate" type="application/rss+xml" title={`${site.name} ${site.blog.name}`} href={href('/rss.xml')}>
+<link rel="sitemap" href={href('/sitemap-index.xml')}>
+<script type="application/ld+json" set:html={JSON.stringify(graph)} />

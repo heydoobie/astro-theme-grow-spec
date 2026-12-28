@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Close from '../../components/Close.astro';
+import Spec from '../../components/Spec.astro';
+import { dispensarySite as site } from '../../site.config';
+
+const deals = (await getCollection('deals')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title={`Deals | ${site.titleSuffix}`} description="A deal for every day of the week at Seedlot, on Main Street and at the greenhouses on Mill Road in Alder Grove.">
+  <section class="wrap page-hd">
+    <h1>A Deal for Every Day</h1>
+    <p class="lede">Every deal works at both shops and on order-ahead pickup. One deal per order, and deals can&rsquo;t be combined.</p>
+  </section>
+
+  <section class="sec" style="padding-top:0">
+    <div class="wrap">
+      <div class="lots">
+        {deals.map((d) => <Spec lot={d.data.day} status="Deal" statusIcon="tag" title={d.data.title} text={d.data.details} />)}
+      </div>
+      <p class="fine">Deals apply while supplies last and can change without notice. Discounts come off the shelf price before tax. For adults 21 and older with a valid ID.</p>
+    </div>
+  </section>
+
+  <Close />
+</Base>
+
+<style>
+  .fine { max-width: 46em; margin-top: 48px; color: var(--soft); font: 400 14.5px/1.6 var(--mono); }
+</style>

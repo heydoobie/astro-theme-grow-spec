@@ -1,0 +1,45 @@
+---
+// The spec card: a lot number, a status, the name, chips, and data rows, set like a lab sheet. `tone="dark"` is the
+// Deep Green card from the hero; `light` is the pale card used in the catalog and on the lot grids.
+import { href } from '../lib/url';
+import Icon from './Icon.astro';
+
+export interface Row {
+  label: string;
+  value: string;
+  // Starts a new group of rows with a little more space above it.
+  gap?: boolean;
+}
+export interface Props {
+  lot: string;
+  status?: string;
+  statusIcon?: string;
+  title: string;
+  sub?: string;
+  text?: string;
+  chips?: string[];
+  rows?: Row[];
+  link?: { label: string; href: string; icon?: string };
+  tone?: 'dark' | 'light';
+  level?: 'h2' | 'h3';
+  id?: string;
+  class?: string;
+}
+const { lot, status, statusIcon = 'seal-check', title, sub, text, chips = [], rows = [], link, tone = 'light', level = 'h3', id, class: cls } = Astro.props;
+const Tag = level;
+---
+<article class:list={['spec', tone, cls]} id={id}>
+  <div class="spec-top"><span>{lot}</span>{status && <span class="ok"><Icon name={statusIcon} />{status}</span>}</div>
+  <Tag class="spec-name">{title}</Tag>
+  {sub && <p class="spec-sub">{sub}</p>}
+  {text && <p class="spec-text">{text}</p>}
+  {chips.length > 0 && <ul class="spec-chips">{chips.map((c) => <li>{c}</li>)}</ul>}
+  {rows.length > 0 && (
+    <dl class="data">
+      {rows.map((r) => (
+        <div class:list={[r.gap && 'gap']}><dt>{r.label}</dt><dd>{r.value}</dd></div>
+      ))}
+    </dl>
+  )}
+  {link && <a class="coa" href={href(link.href)}><Icon name={link.icon ?? 'file-text'} />{link.label}</a>}
+</article>
